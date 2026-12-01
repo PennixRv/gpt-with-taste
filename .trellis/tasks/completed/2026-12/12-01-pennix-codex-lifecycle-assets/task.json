@@ -3,7 +3,7 @@
   "name": "pennix-codex-lifecycle-assets",
   "title": "Taste 最小兼容 fork 与完整 Codex 资产",
   "description": "根合同 W3，D17 已授权；严格 Ponytail/Trellis 兼容、只读原生计划、固定完整插件资产、来源许可及正式发行。",
-  "status": "in_progress",
+  "status": "completed",
   "dev_type": null,
   "scope": null,
   "package": null,
@@ -11,7 +11,7 @@
   "creator": "penn",
   "assignee": "penn",
   "createdAt": "2026-12-01",
-  "completedAt": null,
+  "completedAt": "2026-12-02",
   "branch": "master",
   "base_branch": "master",
   "worktree_path": null,
@@ -35,8 +35,8 @@
         "task_implementation",
         "delivery_review_and_closeout"
       ],
-      "current_phase_id": "task_implementation",
-      "input_revision": "3",
+      "current_phase_id": null,
+      "input_revision": "7",
       "phases": {
         "goal_exploration_and_requirements": {
           "status": "accepted",
@@ -63,28 +63,52 @@
           }
         },
         "task_implementation": {
-          "status": "active",
-          "input_revision": "3",
-          "artifact_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "artifact_refs": [],
-          "result_revision": "0",
-          "result_ref": null,
-          "outcome_kind": null,
+          "status": "accepted",
+          "input_revision": "4",
+          "artifact_revision": "42ffc2d41b242745fd688770f5f70629320537ee28902dabcace121bbee1381d",
+          "artifact_refs": [
+            "execution.md"
+          ],
+          "result_revision": "1",
+          "result_ref": "execution.md",
+          "outcome_kind": "implementation_result",
           "reason": null,
-          "evidence_refs": [],
-          "acceptance": null
+          "evidence_refs": [
+            "execution.md"
+          ],
+          "acceptance": {
+            "artifact_revision": "42ffc2d41b242745fd688770f5f70629320537ee28902dabcace121bbee1381d",
+            "result_revision": "1",
+            "input_revision": "4",
+            "task_route_revision": "1",
+            "evidence_refs": [
+              "execution.md"
+            ]
+          }
         },
         "delivery_review_and_closeout": {
-          "status": "not_started",
-          "input_revision": "1",
-          "artifact_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "artifact_refs": [],
-          "result_revision": "0",
-          "result_ref": null,
-          "outcome_kind": null,
+          "status": "accepted",
+          "input_revision": "6",
+          "artifact_revision": "6b2ef4b8a498623bb29c2d59043fc8f261c640e68129f1653a8660cc390bd054",
+          "artifact_refs": [
+            "delivery-review.md"
+          ],
+          "result_revision": "1",
+          "result_ref": "delivery-review.md",
+          "outcome_kind": "delivery_ready",
           "reason": null,
-          "evidence_refs": [],
-          "acceptance": null
+          "evidence_refs": [
+            "execution.md"
+          ],
+          "acceptance": {
+            "artifact_revision": "6b2ef4b8a498623bb29c2d59043fc8f261c640e68129f1653a8660cc390bd054",
+            "result_revision": "1",
+            "input_revision": "6",
+            "task_route_revision": "1",
+            "evidence_refs": [
+              "execution.md"
+            ]
+          }
         }
       },
       "route_dependency_admission": null,
@@ -94,7 +118,7 @@
         "approval_ref": "prd.md",
         "task_route_revision": "1"
       },
-      "closeout_disposition": null,
+      "closeout_disposition": "delivery_ready",
       "skip_records": {
         "decision_space_construction_and_merging": {
           "reason": "复用根 D16 接受的 W3 合同和 D17 实施授权，不增加新的用户取舍",
