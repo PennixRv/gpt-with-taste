@@ -1,0 +1,43 @@
+name: Pennix Codex release
+
+on:
+  push:
+    tags: ['v*-pennix.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pennix-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'PennixRv/gpt-with-taste'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact tag and generated assets
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p "JSON.parse(require('fs').readFileSync('pennix-source.json')).release")"
+          npm run build:check
+          node --test scripts/pennix-plan.test.mjs
+          npm test
+      - name: Package committed Codex payload
+        run: node scripts/pack-pennix.mjs > "$RUNNER_TEMP/taste-package.json"
+      - name: Publish immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=$(node -p "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/taste-package.json')).archive")
+          checksum=$(node -p "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/taste-package.json')).checksum")
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release already exists; refusing asset replacement" >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "$archive" "$checksum" --verify-tag --title "GPT with Taste $GITHUB_REF_NAME (Pennix)" --notes "Complete Codex assets and read-only Lifecycle plan. See docs/pennix.md; native installation and trust are separate owner operations."

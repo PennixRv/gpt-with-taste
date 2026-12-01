@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "release": "2.1.0-pennix.1",
+  "upstreamRepository": "NB-Corp/gpt-with-taste",
+  "upstreamCommit": "f4b569274a16cbf0268e802620dd863f44efcefd"
+}
