@@ -3,6 +3,7 @@ name: Pennix Codex release
 on:
   push:
     tags: ['v*-pennix.*']
+  workflow_dispatch:
 
 permissions:
   contents: read
