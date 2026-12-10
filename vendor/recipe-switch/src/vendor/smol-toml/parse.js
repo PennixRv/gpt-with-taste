@@ -125,6 +125,7 @@ export function parse(toml, options = {}) {
         ctx.p++;
     skipVoid(ctx);
     while (ctx.p < toml.length) {
+        const start = ctx.p;
         if (toml.charCodeAt(ctx.p) === 0x5b /* [ */) {
             let isTableArray = toml.charCodeAt(++ctx.p) === 0x5b; /* [ */
             tmp = ctx.p += +isTableArray;
@@ -138,6 +139,7 @@ export function parse(toml, options = {}) {
                 }
                 ctx.p++;
             }
+            options.onStatement?.({ kind: 'table', key: [...k], start, array: isTableArray });
             let p = peekTable(ctx, k, res, meta, isTableArray ? 2 /* Type.ARRAY */ : 1 /* Type.EXPLICIT */);
             if (!p) {
                 validateTablePeek(ctx, p, tmp);
@@ -156,8 +158,10 @@ export function parse(toml, options = {}) {
             if (!p && !skipping)
                 validateTablePeek(ctx, p, tmp);
             skipVoid(ctx, true, true);
+            const valueStart = ctx.p;
             ctx.keyPath = [...tablePath, ...k];
             let v = extractValue(ctx, void 0);
+            options.onStatement?.({ kind: 'assignment', key: [...k], start, valueStart, valueEnd: ctx.p });
             if (p && !skipping)
                 p[1][p[0]] = v;
         }

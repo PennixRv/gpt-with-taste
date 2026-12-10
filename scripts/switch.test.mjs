@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {parse} from '../vendor/recipe-switch/src/vendor/smol-toml/index.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 async function sandbox(t) {
@@ -66,4 +67,28 @@ test('bundled CLI installs Pi, persists options, previews research removal and r
   assert.equal(await fs.readFile(snapshotFile, 'utf8'), before);
   run(['uninstall', 'pi', '--yes']);
   await assert.rejects(fs.access(snapshotFile), {code: 'ENOENT'});
+});
+
+test('bundled Codex switch previews and round-trips an escaped key beside a multiline array', async t => {
+  const {env, invoke, run} = await sandbox(t);
+  const file = path.join(env.CODEX_HOME, 'config.toml');
+  const before = String.raw`"model_\u0069nstructions_file" = "original.md"` + "\nitems = ['''\ntext\n''']\n";
+  await fs.mkdir(env.CODEX_HOME, {recursive: true});
+  await fs.writeFile(file, before);
+  assert.match(run(['install', 'codex', 'gpt-with-taste']), /Dry run/);
+  assert.equal(await fs.readFile(file, 'utf8'), before);
+  run(['install', 'codex', 'gpt-with-taste', '--yes']);
+  const after = await fs.readFile(file, 'utf8');
+  assert.equal(parse(after).model_instructions_file, path.join(env.CODEX_HOME, 'prompts/recipe-switch/main.md').replaceAll('\\', '/'));
+  assert.equal(after.split('\n').slice(1).join('\n'), before.split('\n').slice(1).join('\n'));
+  run(['uninstall', 'codex', '--yes']);
+  assert.equal(await fs.readFile(file, 'utf8'), before);
+
+  const malformed = before + String.raw`"model_\U00000069nstructions_file" = "duplicate.md"` + '\n';
+  await fs.writeFile(file, malformed);
+  const refused = invoke(['install', 'codex', 'gpt-with-taste', '--yes']);
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Invalid TOML.*redefine/);
+  assert.equal(await fs.readFile(file, 'utf8'), malformed);
+  await assert.rejects(fs.access(path.join(env.CODEX_HOME, 'prompts/recipe-switch/main.md')), {code: 'ENOENT'});
 });

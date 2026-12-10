@@ -9,6 +9,11 @@ node scripts/install.mjs --restore --home "/absolute/path/to/.codex"
 
 The installer restores the original `model_instructions_file` assignment, retaining a line separator when later content needs one, or removes it if originally absent. It restores previous bytes at managed file targets and removes files it created. Other config keys, user Hooks and later unrelated changes remain.
 
+The installer and bundled recipe switch use the same TOML parser to recognize
+quoted or escaped spellings of this key. They preserve surrounding text,
+including unrelated multiline values. If the document is malformed, fix the
+reported line and retry; no config or receipt is written on that error.
+
 Plugin recovery removes `gpt-with-taste@gpt-with-taste-local` and its owned marketplace through Codex's normal remove commands. Review any Hook trust you approved through Codex `/hooks`; the installer does not change trust records. Prompt-only and legacy-only recovery do not require the plugin CLI.
 
 Repeated installs and source updates keep the original recovery baseline. The receipt's `source.prompts` and `source.hooks` entries describe successful component installations; recovery uses the original saved settings and bytes. Older receipts remain usable, subject to the Hook placement requirement below. Successful recovery marks the single `.gpt-with-taste/install-receipt.json` as restored. A later install starts a new baseline. Keep this private receipt and the clone until recovery is no longer needed. Restore runs locally, including when offline.

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {run} from './install.mjs';
 import {setInstructions} from '../src/toml-overlay.mjs';
+import {parse} from '../vendor/recipe-switch/src/vendor/smol-toml/index.js';
 import {WAIT_TOOL_MATCHER} from '../hooks/local-tools.mjs';
 import {hookGroup, installHook, ROUTES} from '../src/hooks-overlay.mjs';
 import {MARKET, MARKET_ROOT, ID, pluginBundle} from '../src/codex-plugin.mjs';
@@ -160,7 +161,36 @@ test('interrupted prompt update restores original bytes',async t=>{
   const f=await fixture(t);await f.call();const data=JSON.parse(await fs.readFile(receipt(f.root)));data.status='applying';for(const entry of data.files){entry.previous=entry.after;entry.after=Buffer.from('NEW SOURCE').toString('base64');}data.config.previous=data.config.after;await put(receipt(f.root),JSON.stringify(data));await put(path.join(f.home,data.files[0].path),'NEW SOURCE');await f.call('--restore');assert.equal(await exists(path.join(f.home,data.files[0].path)),false);
 });
 test('safe TOML insertion preserves multiline unrelated content and rejects invalid managed scalars',async()=>{
-  const text='\uFEFFnote = """\nmodel_instructions_file = "not-a-key"\n"""\nitems = [\n  "a",\n]\n["model_providers"."mine"]\nexperimental_bearer_token = "fixture-only"';assert.equal(setInstructions(text,'/home/main.md'),'\uFEFFmodel_instructions_file = "/home/main.md"\n'+text.slice(1));assert.throws(()=>setInstructions('model_instructions_file = "a"\nmodel_instructions_file = "b"\n','/a'),/duplicate/);assert.throws(()=>setInstructions('model_instructions_file = ["not-a-path"]','/a'),/single-line/);
+  const text='\uFEFFnote = """\nmodel_instructions_file = "not-a-key"\n"""\nitems = [\n  "a",\n]\n["model_providers"."mine"]\nexperimental_bearer_token = "fixture-only"';assert.equal(setInstructions(text,'/home/main.md'),'\uFEFFmodel_instructions_file = "/home/main.md"\n'+text.slice(1));assert.throws(()=>setInstructions('model_instructions_file = "a"\nmodel_instructions_file = "b"\n','/a'),/redefine/);assert.throws(()=>setInstructions('model_instructions_file = ["not-a-path"]','/a'),/single-line/);
+});
+
+test('installer edits and restores an escaped equivalent key without rewriting nearby multiline TOML', async t => {
+  const {home, call} = await fixture(t);
+  const file = path.join(home, 'config.toml');
+  const before = '\uFEFF' + String.raw`"model_\U00000069nstructions_file" = 'original.md' # keep`
+    + '\r\nitems = ["""\r\nliteral\r\n"""]\r\n';
+  assert.equal(parse(before).model_instructions_file, 'original.md');
+  await put(file, before);
+  await call();
+  const after = await fs.readFile(file, 'utf8');
+  assert.equal(after, before.replace("'original.md'", JSON.stringify(path.join(home, 'prompts/gpt-with-taste/main.md').replaceAll('\\', '/'))));
+  assert.equal(parse(after).model_instructions_file, path.join(home, 'prompts/gpt-with-taste/main.md').replaceAll('\\', '/'));
+  await call('--check');
+  await call('--restore');
+  assert.equal(await fs.readFile(file, 'utf8'), before);
+});
+
+test('installer refuses malformed TOML before any write and does not print nearby values', async t => {
+  const {root, home, call, calls} = await fixture(t);
+  const file = path.join(home, 'config.toml');
+  const before = 'nearby = "private-fixture-value"\nitems = ["""\nunfinished';
+  await put(file, before);
+  await assert.rejects(call('--hooks'), error => /Invalid TOML.*\(line \d+, column \d+\)/.test(error.message)
+    && !error.message.includes('private-fixture-value'));
+  assert.deepEqual(await fs.readdir(home), ['config.toml']);
+  assert.equal(await fs.readFile(file, 'utf8'), before);
+  assert.equal(await exists(receipt(root)), false);
+  assert.deepEqual(calls, []);
 });
 
 test('interrupted plugin refresh accepts previous and new cache bytes while restoring the original baseline',async t=>{
