@@ -11,13 +11,15 @@ The installer restores the original `model_instructions_file` assignment, retain
 
 Plugin recovery removes `gpt-with-taste@gpt-with-taste-local` and its owned marketplace through Codex's normal remove commands. Review any Hook trust you approved through Codex `/hooks`; the installer does not change trust records. Prompt-only and legacy-only recovery do not require the plugin CLI.
 
-Repeated installs and source updates keep the original recovery baseline. The receipt's `source.prompts` and `source.hooks` entries describe successful component installations; recovery uses the original saved settings and bytes. Older receipts remain usable. Successful recovery marks the single `.gpt-with-taste/install-receipt.json` as restored. A later install starts a new baseline. Keep this private receipt and the clone until recovery is no longer needed. Restore runs locally, including when offline.
+Repeated installs and source updates keep the original recovery baseline. The receipt's `source.prompts` and `source.hooks` entries describe successful component installations; recovery uses the original saved settings and bytes. Older receipts remain usable, subject to the Hook placement requirement below. Successful recovery marks the single `.gpt-with-taste/install-receipt.json` as restored. A later install starts a new baseline. Keep this private receipt and the clone until recovery is no longer needed. Restore runs locally, including when offline.
 
 ## Older Hook receipts
 
 To migrate a receipt-managed user Hook installation, rerun `node scripts/install.mjs --home "/absolute/path/to/.codex" --hooks`. The installer retires only its recorded event-and-exact-command groups before enabling the plugin, preventing duplicate reminders. Their original recovery values remain in the receipt, and unrelated Hooks stay in place.
 
-Restore returns those groups to their original pre-install values, not to the intermediate legacy installation. Any matching Hook that existed before the first installation is restored. Original managed file and instruction-line baselines are preserved across migration. You can also restore an old receipt directly without the new plugin sources or Codex plugin CLI.
+Restore returns those groups to their original pre-install values, not to the intermediate legacy installation. For each retired group, migration records its zero-based event-array position as `hookGroups[].restoreIndex`. A matching Hook that existed before the first installation returns to that slot, including slot zero; later-added user groups retain their values and relative order. Refreshing the plugin retains the saved position. Original managed file and instruction-line baselines are preserved across migration. You can also restore an unmigrated old receipt directly without the new plugin sources or Codex plugin CLI.
+
+An older receipt may already have retired a pre-existing group without recording its position (`after: null` with a non-null `before`). Restore refuses to append it at a guessed location and stops before changing files, the receipt or plugin registration. Keep the receipt and use a reliable pre-migration backup to determine the correct slot, or explicitly choose a new placement yourself, then record that zero-based `restoreIndex` in the affected receipt entry before retrying. The same reconciliation is needed if user deletions have left fewer groups than the saved index requires. Groups originally absent (`before: null`) need no position to remain absent.
 
 ## If recovery reports drift
 

@@ -100,6 +100,56 @@ for(const single of [true,false])test(`legacy ${single?'single':'three'} route m
 test('migration restores a matching pre-existing exact-command baseline, not a duplicate during plugin use',async t=>{
   const f=await fixture(t);const {cmd,peer}=await legacy(f,true,true);await f.call('--hooks');assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.home,'hooks.json'))).hooks.UserPromptSubmit,[peer]);await f.call('--restore');assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.home,'hooks.json'))).hooks.UserPromptSubmit,[peer,hookGroup(cmd)]);
 });
+for (const single of [true, false]) test(`legacy ${single ? 'single' : 'three'} route migration restores index zero before old and newly added user groups`, async t => {
+  const f = await fixture(t), {cmd, peer} = await legacy(f, single, true);
+  const file = path.join(f.home, 'hooks.json'), value = JSON.parse(await fs.readFile(file));
+  value.hooks.UserPromptSubmit.reverse();
+  await put(file, JSON.stringify(value));
+  await f.call('--hooks');
+  const migrated = JSON.parse(await fs.readFile(receipt(f.root)));
+  assert.equal(migrated.hookGroups[0].restoreIndex, 0);
+  const added = {hooks: [{type: 'command', command: 'new-user-hook'}]};
+  const retired = JSON.parse(await fs.readFile(file));
+  retired.hooks.UserPromptSubmit.push(added);
+  await put(file, JSON.stringify(retired));
+  await put(path.join(f.root, 'prompts/user-steer.md'), 'REFRESHED STEER');
+  await f.call('--hooks');
+  assert.equal(JSON.parse(await fs.readFile(receipt(f.root))).hookGroups[0].restoreIndex, 0);
+  await f.call('--restore');
+  const restored = JSON.parse(await fs.readFile(file));
+  assert.deepEqual(restored.hooks.UserPromptSubmit, [hookGroup(cmd), peer, added]);
+  assert.deepEqual(restored.hooks.Stop, [peer]);
+});
+test('old retired receipt without placement refuses restore before changing plugin, files or receipt', async t => {
+  const f = await fixture(t);
+  await legacy(f, true, true);
+  await f.call('--hooks');
+  const data = JSON.parse(await fs.readFile(receipt(f.root)));
+  delete data.hookGroups[0].restoreIndex;
+  await put(receipt(f.root), JSON.stringify(data));
+  const before = await fs.readFile(receipt(f.root)), config = await fs.readFile(path.join(f.home, 'config.toml'));
+  const hooks = await fs.readFile(path.join(f.home, 'hooks.json'));
+  f.calls.length = 0;
+  await assert.rejects(f.call('--restore'), /original position.*keep the receipt.*manually/);
+  assert.deepEqual(f.calls, ['inventory']);
+  assert.equal(f.state.plugin.installed, true);
+  assert.deepEqual(await fs.readFile(receipt(f.root)), before);
+  assert.deepEqual(await fs.readFile(path.join(f.home, 'config.toml')), config);
+  assert.deepEqual(await fs.readFile(path.join(f.home, 'hooks.json')), hooks);
+});
+test('migration refuses a user-edited exact-command group without retiring its other handler', async t => {
+  const f = await fixture(t);
+  await legacy(f, true, true);
+  const file = path.join(f.home, 'hooks.json'), hooks = JSON.parse(await fs.readFile(file));
+  hooks.hooks.UserPromptSubmit[1].hooks.push({type: 'command', command: 'user-added-handler'});
+  await put(file, JSON.stringify(hooks));
+  const before = await fs.readFile(receipt(f.root)), config = await fs.readFile(path.join(f.home, 'config.toml'));
+  await assert.rejects(f.call('--hooks'), /hook has drifted/);
+  assert.equal(f.state.plugin, null);
+  assert.deepEqual(await fs.readFile(receipt(f.root)), before);
+  assert.deepEqual(await fs.readFile(path.join(f.home, 'config.toml')), config);
+  assert.deepEqual(JSON.parse(await fs.readFile(file)), hooks);
+});
 test('legacy receipt restores directly without new plugin sources or Codex',async t=>{
   const f=await fixture(t);await legacy(f);await fs.rm(path.join(f.root,'plugin'),{recursive:true});f.calls.length=0;await f.call('--restore');assert.deepEqual(f.calls,[]);
 });

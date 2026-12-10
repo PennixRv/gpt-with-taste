@@ -56,7 +56,12 @@ export function restoreHook(value, record) {
   value.hooks ??= {};
   const groups = value.hooks[event] ??= [];
   const index = groups.indexOf(actual);
-  if (actual === null) groups.push(record.before);
+  if (actual === null) {
+    if (!Number.isInteger(record.restoreIndex) || record.restoreIndex < 0 || record.restoreIndex > groups.length) {
+      throw new Error(`Cannot restore ${event} hook at its original position; keep the receipt and reconcile this group manually before retrying`);
+    }
+    groups.splice(record.restoreIndex, 0, record.before);
+  }
   else if (record.before === null) groups.splice(index, 1);
   else groups[index] = record.before;
   if (!record.hadEvent && groups.length === 0) delete value.hooks[event];
@@ -72,10 +77,11 @@ export function retireHook(value, record) {
   assertHook(value, record);
   const event = record.event ?? 'UserPromptSubmit';
   const actual = selectedGroup(value, record.command, event);
+  const restoreIndex = actual === null ? record.restoreIndex : value.hooks[event].indexOf(actual);
   if (actual !== null) {
-    value.hooks[event].splice(value.hooks[event].indexOf(actual), 1);
+    value.hooks[event].splice(restoreIndex, 1);
     if (!record.hadEvent && value.hooks[event].length === 0) delete value.hooks[event];
     if (!record.hadHooks && Object.keys(value.hooks).length === 0) delete value.hooks;
   }
-  return {...record, event, previous: actual, after: null};
+  return {...record, event, restoreIndex, previous: actual, after: null};
 }
