@@ -14,7 +14,7 @@ test('read-only plan reuses the complete native bundle and keeps upstream instal
   const first = await plan(root);
   assert.deepEqual(await plan(root), first);
   assert.equal(first.plugin.id, 'gpt-with-taste@pennix-gpt-with-taste');
-  assert.equal(first.plugin.version, '0.1.1');
+  assert.equal(first.plugin.version, JSON.parse(await fs.readFile(path.join(root, 'plugin/plugin.json'), 'utf8')).version);
   assert.equal(first.files.length, 11);
   assert.equal(new Set(first.files.map(file => file.path)).size, 11);
   const files = new Map(first.files.map(file => [file.path, file]));
