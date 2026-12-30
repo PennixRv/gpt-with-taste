@@ -66,6 +66,8 @@ In Codex Desktop, open **Settings → Hooks** with the same `CODEX_HOME`; in the
 
 ### Runtime coverage
 
+On Codex **0.180.0** with Linux x86_64 `app-server`, an isolated natural-task check delivered the User, Sub and Agent reminders to their actual receiving threads. Main used `gpt-6.2-sol` with high reasoning and one read-only child used `gpt-6.1-sol` with low reasoning. Native spawn and wait completed; the paired child-start User submission was suppressed once, and the parent received the supported wait-result reminder. This verifies that entry and event sequence, not every client, tool alias or follow-up path.
+
 On Codex **0.162.1**, a Linux ARM64 runtime probe delivered the startup Sub reminder but native `followup_task` did not dispatch a child `UserPromptSubmit`. Those native follow-ups therefore do not receive a fresh per-input reminder. Use the [complete Sub source in selected roles](#use-the-complete-subagent-prompt-for-a-selected-role) for standing child behavior; the installer leaves role composition to you.
 
 The current `collaboration` wait returns a mailbox wake (`message: "Wait completed."`, `timed_out: false`), not a completion receipt. Its reminder asks Main to reconcile pending messages; it does not mark any child complete. Timeout, incomplete/not-found status receipts, unrelated tools and child-session results receive no Main reminder.
