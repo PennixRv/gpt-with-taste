@@ -1,6 +1,6 @@
 # Prompt map
 
-The default product is the complete main prompt. One source serves the GPT model family, including GPT-6.1 Sol and GPT-6 Astra; it does not select a provider, model, or reasoning effort. The subagent prompt is also complete on its own. The three steer files are optional reminders for particular moments, not a second layer needed to recover missing capabilities.
+The default product is the complete generated main prompt. The shared behavior does not select a provider, model, or reasoning effort. The Kiki Sol compatibility export has separate profile-routing guidance; see [its specific overrides](harnesses/kiki.md#existing-solastra-installations). The generated subagent prompt is also complete on its own. The three steer files are optional reminders for particular moments, not a second layer needed to recover missing capabilities.
 
 ## Choose the source for the reader
 
@@ -13,7 +13,13 @@ The default product is the complete main prompt. One source serves the GPT model
 | [`recipe/sub-steer.md`](../recipe/sub-steer.md) | Optional reminder with input to a delegated agent | Continue the scoped assignment, finish local work, and report only real early coordination needs. |
 | [`recipe/agent-steer.md`](../recipe/agent-steer.md) | Optional reminder when the main agent receives a collaborator message or task result | Reconcile evidence and decide before routing only the missing action-changing information. |
 
-These are the complete English author sources. [The compiler](authoring.md) generates `dist/<harness>/` and the existing Codex `prompts/` paths from them. Each adapter supplies the harness's native loading and event interfaces; the shared instructions follow the current harness rather than naming another host's tools. English source does not fix the response language: the main and subagent prompts explicitly follow the user's latest conversational language, including a switch, while project artifacts follow project conventions and explicit artifact requirements. An explicitly chosen persona overrides the default warm, lively, opinionated voice.
+上表的Main、Sub和Independent是基础作者文件，不是默认完整生成成品。默认启用的`research`
+选项分别合入`recipe/research-main.md`、`recipe/research-sub.md`和`recipe/research-independent.md`。
+手动加载完整文本时使用`dist/codex/main.md`、`sub.md`或`independent.md`，Codex既有
+`prompts/main.md`／`sub.md`也是构建输出。显式关闭research才省去对应研究段；不要把单个
+基础作者文件误当默认成品，也不要在完整成品上再次叠加同一补丁。
+
+[The compiler](authoring.md) generates `dist/<harness>/` and the existing Codex `prompts/` paths from these sources and selected options. Each adapter supplies the harness's native loading and event interfaces; the shared instructions follow the current harness rather than naming another host's tools. English source does not fix the response language: the main and subagent prompts explicitly follow the user's latest conversational language, including a switch, while project artifacts follow project conventions and explicit artifact requirements. An explicitly chosen persona overrides the default warm, lively, opinionated voice.
 
 ## Where the capabilities live
 
@@ -40,7 +46,7 @@ These are the complete English author sources. [The compiler](authoring.md) gene
 
 **Research is conditional, not diminished.** Its own section keeps routine development from acquiring a mandatory research process. Both complete prompts retain falsifiable claims, fair baselines, traceable quantities and assumptions, original-source checks, and faithful positive and negative evidence. The main prompt also retains topic selection and cross-line synthesis. Counterevidence updates the topic, mechanism, configuration, or contribution it actually affects; a failed configuration need not end a worthwhile research goal. The subagent follows that reasoning within the parent's topic and authorization.
 
-**Collaboration centers on ownership and decisions.** The main agent may work directly or delegate. The collaboration sections distinguish receiving a result, adopting it, delivering it, and its actual consumption. The exhibition-loan example makes recipient-specific routing concrete: a framing dimensions request and a curator's installation conclusion are different messages. The subagent has the same obligation to judge and finish local work, without inheriting the parent's coordination powers.
+**Collaboration centers on ownership and decisions.** The main agent may work directly or delegate. The collaboration sections distinguish receiving a result, adopting it, delivering it, and its actual consumption. Messages carry what a specific recipient needs to change its next action. The subagent has the same obligation to judge and finish local work within its actual write grant, without inheriting the parent's coordination powers.
 
 **Reader First is selection before phrasing.** The prompts ask whether a sentence answers the reader's present question before asking how to polish it. Useless material is deleted, not restyled or moved to small print. The matrix-multiplication example retains the cost explanation and removes an endorsement of the paper's wording. The BLEU example keeps the observed result and the authors' interpretation together. These examples distinguish useful explanation from defensive repetition without weakening supported claims.
 

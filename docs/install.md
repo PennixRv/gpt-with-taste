@@ -2,6 +2,10 @@
 
 Start with the default prompt-only installation. It replaces Codex's built-in model instructions while keeping your selected model, provider and other settings. Hooks are optional.
 
+以下为独立安装入口。若该Codex home已经由Pennix Lifecycle管理GPT with Taste，
+使用[受管接入](pennix.md)的原生更新和恢复，不再运行本安装器管理同一目标。
+先核实际owner和回执；同一home不能并用两套恢复器。
+
 ## Install and start a new session
 
 1. Install Node.js **22 or newer**, then open a terminal in this clone's root directory. No npm packages are needed. Codex must support `model_instructions_file`.

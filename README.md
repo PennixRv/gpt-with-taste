@@ -57,6 +57,10 @@ Porting to another host? See [docs/harnesses/porting.md](docs/harnesses/porting.
 
 ## Quick Start
 
+These are standalone installation routes. For a target already owned by Pennix Lifecycle, use
+[managed integration](docs/pennix.md); do not run both owners' installers, switchers or recovery receipts
+against the same target.
+
 All installers run locally on **Node.js 22+** with zero npm install required. Start by cloning once:
 
 ```sh
@@ -70,7 +74,11 @@ cd gpt-with-taste
 node scripts/install.mjs --hooks
 ```
 
-We recommend `--hooks` for multi-turn GPT-6.2 sessions in Codex Desktop and CLI: `UserPromptSubmit`, `SubagentStart`, and `PostToolUse` refresh priorities at turn boundaries without mutating earlier messages. For prompt-only installation, run `node scripts/install.mjs`.
+Use `--hooks` only at an entry that dispatches the supported events, with the plugin enabled and its
+exact commands trusted. `UserPromptSubmit`, `SubagentStart`, and qualifying `PostToolUse` events select
+the appropriate recipient's reminder. Installation or emitted context does not prove delivery; inspect
+the receiving context before its next model request. See [runtime coverage](docs/install.md#runtime-coverage)
+for version-specific gaps. For prompt-only installation, run `node scripts/install.mjs`.
 
 Both routes target the active `CODEX_HOME` (default `~/.codex`; override with `--home "/abs/path/to/.codex"`), write two managed prompt files, and point `model_instructions_file` at `main.md`. Your model, provider, reasoning effort, auth, permissions, MCP servers, roles, and `AGENTS.md` stay untouched. With `--hooks`, review and trust the three hooks in **Settings → Hooks** (Desktop) or `/hooks` (CLI), then open a **new Codex session**. Check updates with `node scripts/check-updates.mjs` (pass `--skip-update-check` for offline installs). Full contract: [docs/install.md](docs/install.md) · Delegate to an agent: [docs/install-for-ai.md](docs/install-for-ai.md) · Recovery: [docs/recovery.md](docs/recovery.md).
 
@@ -89,7 +97,9 @@ node scripts/install-cursor.mjs
 node scripts/install-cursor.mjs --project /path/to/your-repo
 ```
 
-Use `--check` to verify integrity and `--restore` to remove managed files cleanly. Full guide (including manual `dist/cursor/user-rules.md` paste): [docs/harnesses/cursor.md](docs/harnesses/cursor.md).
+Use `--check` to verify integrity. Restore from the original clone and receipt with the same `--home`
+or `--project`, previewing `--restore --dry-run` before applying. Removal is not proof that every
+original machine-local value was restored. Full guide: [docs/harnesses/cursor.md](docs/harnesses/cursor.md).
 
 ### Grok Build
 
@@ -108,7 +118,13 @@ node scripts/switch.mjs status
 node scripts/switch.mjs install pi gpt-with-taste --yes
 ```
 
-Omit `--yes` to preview any change as a dry run. `research` and `steer` default to on; pass `--without research` or `--without steer` to trim either layer. Undo anytime with `rollback <harness> --yes` or `uninstall <harness> --yes`. Supported switcher targets include `codex`, `claude`, `kiki`, `pi`, `omp`, `dsh`, `grok`, `opencode`, `kimi-code`, `hermes`, and `openclaw`.
+Omit `--yes` to preview the selected change. Both options default to on for a first selection;
+switching the same installed recipe retains unspecified options. `--without research` removes only
+the dedicated research sections, and `--without steer` removes the reminder layer, not standing
+behavior or installation. `rollback <harness> --yes` and `uninstall <harness> --yes` follow that
+switcher's records and drift checks; neither promises restoration of every original machine-local value.
+Supported targets include `codex`, `claude`, `kiki`, `pi`, `omp`, `dsh`, `grok`, `opencode`,
+`kimi-code`, `hermes`, and `openclaw`.
 
 ---
 
@@ -191,7 +207,10 @@ For the earlier `GPT-6.1 Sol` baseline visual excerpt (`codex-first-use`), see t
 ## How It Works
 
 1. **Prefix-stable standing instructions (`main.md` / `sub.md`).** A compact English recipe sets standing priorities for judgment, continuous execution, blocker honesty, collaboration, and engineering/visual craft without bloating context or breaking Responses API prefix caching. Replies follow your latest language.
-2. **Event-driven Steer reminders.** On harnesses that support hooks or extensions, short scoped reminders (`~250–350` tokens, well under Codex `0.172.x`'s `2,500`-token `additionalContextLimit`) fire on user submission, subagent startup, and collaborator completion so priorities hold across long multi-turn runs.
+2. **Event-driven Steer reminders.** Delivery depends on the actual harness event, enabled/trusted
+integration and intended Main/Sub recipient. Supported inputs differ by harness; ordinary tool results,
+timeouts and mailbox wakes do not establish collaborator completion. Inspect the receiving context,
+not merely installation or script output, for delivery evidence.
 
 ---
 
@@ -233,7 +252,11 @@ Rewrite skills run as post-hoc editing passes on finished text. GPT with Taste o
 
 ### Does installation overwrite my `AGENTS.md`, model settings, or other rules — and how do I uninstall?
 
-No. Every installer leaves your model, provider, effort, auth, MCP servers, `AGENTS.md`, and unrelated rules untouched, recording a local recovery receipt before writing. Restore cleanly anytime with `node scripts/install.mjs --restore` (Codex), `node scripts/install-cursor.mjs --restore` (Cursor), or `node scripts/switch.mjs uninstall <harness> --yes`. See [docs/recovery.md](docs/recovery.md) and attribution details in [NOTICE](NOTICE).
+Installers change their declared instruction/rule targets and record a private recovery receipt.
+Recovery needs the original source, exact home or project, usable receipt and native CLI/authentication,
+with conflicting edits reconciled first. Codex restore, Cursor home/project restore and switcher removal
+are distinct operations; uninstalling alone does not prove the first baseline was restored.
+Pennix-managed targets use Lifecycle. See [docs/recovery.md](docs/recovery.md) and [NOTICE](NOTICE).
 
 ---
 

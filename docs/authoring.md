@@ -43,6 +43,10 @@ node scripts/switch.mjs install pi gpt-with-taste --without research --yes
 
 The first install command previews the diff. Add `--yes` to apply; `--with research` turns that option back on. When switching the same installed recipe, unspecified options keep their installed values.
 
+这些选项只控制对应文本：research关闭仅移除三个专门研究段，steer关闭仅移除受支持事件的提醒，
+都不等于卸载常驻行为或撤销宿主配置。卸载／恢复走相应安装owner，不能用选项切换代替。
+同配方重装的未指定选项继承仅适用于该switch入口，不外推到独立Codex installer或手动Kiki绑定。
+
 `src/build.mjs` evaluates the TOML at its defaults through `vendor/recipe-switch/src/recipe-toml.mjs`, then passes the six assembled texts to the adapters. The default build remains the committed `dist/`; the loader renders other choices through the same adapters. For Kiki, the loader materializes a native package with option syntax removed. The materialized package may contain inline text where section patches composed a slot.
 
 ### Add an option

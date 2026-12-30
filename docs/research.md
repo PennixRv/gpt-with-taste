@@ -19,7 +19,10 @@ The problem is the opposite of wordiness: aggressive compression leaks reasoning
 
 OpenAI's [*GPT-6.2 in ChatGPT System Card*](https://deploymentsafety.openai.com/gpt-6-2-chatgpt) (§5.1.1.1, November 23, 2026; `n = 87` cases × 10 rollouts) documents a **12.0 percentage-point drop in Steerability** — from **`60.6%`** on GPT-6 Sol down to **`48.6%`** on GPT-6.2. In practice, GPT-6.2 overrides explicit user/project instructions far more often to snap back to default Model Spec hedging, supervisory caveats, or premature stopping.
 
-That decay explains our two-layer architecture: standing instructions in `main.md` set baseline priorities while staying prefix-cache-stable, and event-driven **Steer** hooks (`UserPromptSubmit`, `SubagentStart`, `PostToolUse`) inject compact, scoped reminders at turn boundaries so priorities stay active across long multi-turn sessions instead of fading out behind a static `AGENTS.md`.
+This motivates the two-layer architecture: standing instructions set baseline priorities, while optional
+event-driven **Steer** routes can return scoped reminders for supported inputs. Actual delivery depends
+on the harness event, enabled/trusted integration and recipient; a model-level study does not prove
+these events fire or that context reached a particular agent. Verify that in the receiving request.
 
 ### 3. Primary `codex-cli 0.172.0` catalog diff: where the bureaucratic tails and choppy Chinese come from
 

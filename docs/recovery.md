@@ -2,6 +2,11 @@
 
 Use the same clone and Codex home that performed the installation. If you installed the optional plugin, its recorded Codex CLI must be available even for the preview; otherwise add `--codex "/absolute/path/to/codex"` to both commands:
 
+本文仅恢复独立安装器拥有的目标；Pennix Lifecycle受管目标使用[其原生恢复入口](pennix.md)，
+不将两套receipt或恢复器混用。先核源clone、准确home、有效receipt、原生CLI及所需认证是否仍可用，
+并保全冲突编辑。卸载或停用插件不等于恢复首次指令、文件及配置基线；receipt丢失时不能凭
+Git源码重建这些机器本地事实。下面的预览必须先通过，才执行相同目标的恢复。
+
 ```sh
 node scripts/install.mjs --restore --home "/absolute/path/to/.codex" --dry-run
 node scripts/install.mjs --restore --home "/absolute/path/to/.codex"
@@ -15,6 +20,10 @@ including unrelated multiline values. If the document is malformed, fix the
 reported line and retry; no config or receipt is written on that error.
 
 Plugin recovery removes `gpt-with-taste@gpt-with-taste-local` and its owned marketplace through Codex's normal remove commands. Review any Hook trust you approved through Codex `/hooks`; the installer does not change trust records. Prompt-only and legacy-only recovery do not require the plugin CLI.
+
+Cursor恢复使用`node scripts/install-cursor.mjs --restore --dry-run --project /absolute/repo`
+预览原项目目标，通过后去掉`--dry-run`执行；用户目录安装则使用原来的`--home`，不互换范围。
+它依赖该clone中的Cursor receipt及未冲突目标，不能用Codex的`--home`或恢复命令代替。
 
 Repeated installs and source updates keep the original recovery baseline. The receipt's `source.prompts` and `source.hooks` entries describe successful component installations; recovery uses the original saved settings and bytes. Older receipts remain usable, subject to the Hook placement requirement below. Successful recovery marks the single `.gpt-with-taste/install-receipt.json` as restored. A later install starts a new baseline. Keep this private receipt and the clone until recovery is no longer needed. Restore runs locally, including when offline.
 

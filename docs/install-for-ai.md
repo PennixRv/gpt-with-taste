@@ -2,6 +2,9 @@
 
 Use this clone's normal installer with Node.js 22+. Do not substitute a loader, rewrite prompts, install npm dependencies or copy another Codex setup. If the supplied repository has not been cloned, clone it into a local directory first. Do not add a remote, push or publish an existing clone.
 
+先核目标的实际owner。Pennix Lifecycle已管理的同一home／目标沿[受管接入](pennix.md)
+更新和恢复，不运行本文独立安装器，不复用其不同的receipt。仅独立安装目标采用以下流程。
+
 ## Install the complete main prompt
 
 1. Select the user's active absolute `CODEX_HOME`, otherwise their home directory's absolute `.codex` path. Tell them the path and pass it explicitly.

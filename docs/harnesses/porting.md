@@ -2,6 +2,10 @@
 
 Start with the complete behavior for the agent you are running. Add event-driven Steer when the harness exposes the right consumer and timing.
 
+先按宿主实际绑定和事件来源区分无父级调用、主控直接输入、主控收件及子角色输入，再选择正文和提醒。
+未知来源不得按消息文字猜Main／Sub或投递提醒，改用宿主支持的明确角色选择；没有事件时保留
+完整常驻正文，不承诺按输入送达。读取适配文档不授权构建或持久安装，两个动作分别依实际任务授权。
+
 The portable generated files live in `dist/codex/`:
 
 ```text

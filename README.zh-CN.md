@@ -58,6 +58,9 @@ GPT with Taste 由 `recipe/` 中的单一英文作者源编译生成，为 **12 
 
 ## 快速安装
 
+以下为独立安装路线。若同一home／目标已经由Pennix Lifecycle管理，使用
+[受管接入](docs/pennix.md)的更新和恢复，不并用独立installer、switch或其receipt。
+
 全部安装器均在本地 **Node.js 22+** 直接运行，无需安装任何 npm 依赖。先克隆仓库：
 
 ```sh
@@ -71,9 +74,13 @@ cd gpt-with-taste
 node scripts/install.mjs --hooks
 ```
 
-在 Codex Desktop 与 CLI 的 GPT-6.2 多轮任务中推荐使用 `--hooks`：`UserPromptSubmit`、`SubagentStart` 与 `PostToolUse` 会在轮次边界注入轻量提醒，既保住指令优先级又不破坏前缀缓存。只安装提示词则运行 `node scripts/install.mjs`。
+在实际派发相应事件的Codex Desktop或CLI入口中，可使用已启用且受信任的`--hooks`层：
+`UserPromptSubmit`、`SubagentStart`与符合条件的`PostToolUse`分别向正确接收者返回提醒。
+仅安装、支持Hook或脚本返回上下文，不证明接收者已经得到提醒；以其下次模型请求中的实际上下文核验。
+超时、未完成及未派发事件的入口不承诺送达，已知版本范围见[运行覆盖](docs/install.md#runtime-coverage)。
+只安装提示词则运行`node scripts/install.mjs`。
 
-两条路线均写入当前生效的 `CODEX_HOME`（默认 `~/.codex`，可用 `--home "/abs/path/to/.codex"` 指定），写入两个受管提示词文件并将 `model_instructions_file` 指向 `main.md`。你的模型、provider、effort、认证、权限、MCP、角色与 `AGENTS.md` 均保持不变。启用 `--hooks` 后，在 Codex Desktop 的**设置 → 钩子**（或 CLI `/hooks`）审查并信任这 3 个定义，然后**新开一个 Codex 会话**。更新检查运行 `node scripts/check-updates.mjs`（离线加 `--skip-update-check`）。完整契约见 [docs/install.md](docs/install.md) · 交给助手代办见 [docs/install-for-ai.md](docs/install-for-ai.md) · 恢复说明见 [docs/recovery.md](docs/recovery.md)。
+两条路线均写入当前生效的 `CODEX_HOME`（默认 `~/.codex`，可用 `--home "/abs/path/to/.codex"` 指定），写入两个受管提示词文件并将 `model_instructions_file` 指向 `main.md`。你的模型、provider、effort、认证、权限、MCP、角色与 `AGENTS.md` 均保持不变。启用 `--hooks` 后，在 Codex Desktop 的**设置 → 钩子**（或 CLI `/hooks`）审查并信任这 3 个定义，然后**新开一个 Codex 会话**。更新检查运行 `node scripts/check-updates.mjs`，它会读取官方在线元数据；离线时仅在安装或其预览命令上加`--skip-update-check`，不将其传给手动检查命令。完整契约见 [docs/install.md](docs/install.md) · 交给助手代办见 [docs/install-for-ai.md](docs/install-for-ai.md) · 恢复说明见 [docs/recovery.md](docs/recovery.md)。
 
 ### Cursor（插件导入、本地 `~/.cursor` 或项目 `.cursor/`）
 
@@ -90,7 +97,9 @@ node scripts/install-cursor.mjs
 node scripts/install-cursor.mjs --project /path/to/your-repo
 ```
 
-使用 `--check` 校验完整性，`--restore` 一键还原。完整说明（含手动粘贴 `dist/cursor/user-rules.md` 方式）见 [docs/harnesses/cursor.md](docs/harnesses/cursor.md)。
+使用`--check`校验完整性；恢复须保留原clone及receipt、指定相同`--home`或`--project`，
+先以`--restore --dry-run`核对冲突再执行。卸载不等于还原所有首次本地状态。
+完整说明（含手动粘贴`dist/cursor/user-rules.md`方式）见[Cursor指南](docs/harnesses/cursor.md)。
 
 ### Grok Build
 
@@ -109,7 +118,12 @@ node scripts/switch.mjs status
 node scripts/switch.mjs install pi gpt-with-taste --yes
 ```
 
-省略 `--yes` 即为变更预览（dry run）。`research` 与 `steer` 默认开启，可按需追加 `--without research` 或 `--without steer`。随时用 `rollback <harness> --yes` 回退或 `uninstall <harness> --yes` 彻底卸载。支持 `codex`、`claude`、`kiki`、`pi`、`omp`、`dsh`、`grok`、`opencode`、`kimi-code`、`hermes`、`openclaw`。
+省略`--yes`即为变更预览，`--yes`只应用已选变更，不授予额外授权。首次选择的`research`与
+`steer`默认开启，同配方更新保留未指定选项；`--without research`只移除专门研究段，
+`--without steer`只关闭相应提醒，不等于卸载。`rollback <harness> --yes`和
+`uninstall <harness> --yes`依该switch入口记录及冲突检查恢复／卸载，不承诺还原所有首次状态。
+支持`codex`、`claude`、`kiki`、`pi`、`omp`、`dsh`、`grok`、`opencode`、`kimi-code`、
+`hermes`、`openclaw`。
 
 ---
 
@@ -192,7 +206,9 @@ GPT with Taste 把判断力用在结果上：作出合理选择、写出读者�
 ## 工作机制
 
 1. **前缀缓存友好的常驻指令（`main.md` / `sub.md`）。** 精炼的英文配方统一设定判断、连续执行、真实阻塞披露、协作与工程/视觉审美优先级，不撑爆上下文，也不破坏 Responses API 前缀缓存；回复始终跟随你最新使用的语言。
-2. **事件驱动的 Steer 提醒。** 在支持 hooks 或扩展的宿主中，短提醒（约 `250–350` tokens，远低于 Codex `0.172.x` 默认 `2,500`-token 的 `additionalContextLimit`）会在用户提交、子代理启动与协作返回节点触发，让长多轮会话里的行为准则不衰减。
+2. **事件驱动的 Steer 提醒。** 启用、信任及匹配实际宿主事件后，才向相应Main／Sub接收者提供提醒；
+用户输入、子代理启动和协作返回并非所有宿主都有同样覆盖。普通工具返回、超时或邮箱唤醒不代表
+成员完成；脚本返回不代表实际接收。具体入口及版本见各宿主指南，实际上下文另行核验。
 
 ---
 
@@ -234,7 +250,10 @@ OpenAI《GPT-6.2 in ChatGPT 系统卡》（§5.1.1.1）披露其可操控性相�
 
 ### 安装会覆盖我的 `AGENTS.md`、模型配置或其他规则吗？怎么干净卸载？
 
-不会。所有安装器均保留你原有的模型、provider、effort、认证、MCP、`AGENTS.md` 与其他规则，并在写入前生成本地恢复凭据。随时可用 `node scripts/install.mjs --restore`（Codex）、`node scripts/install-cursor.mjs --restore`（Cursor）或 `node scripts/switch.mjs uninstall <harness> --yes` 一键还原。详见 [docs/recovery.md](docs/recovery.md) 与署名说明 [NOTICE](NOTICE)。
+安装器只修改其明确拥有的指令／规则目标，保留其他配置，写入前记录本地恢复凭据。恢复需原clone、
+准确home或项目、有效receipt、必要原生CLI／认证及无未处理冲突；Codex的`--restore`、Cursor的
+对应home／project恢复和switch的`uninstall`不是同一操作。卸载不自动证明首次基线已还原；
+Pennix受管目标另走Lifecycle。详见[恢复指南](docs/recovery.md)与[署名说明](NOTICE)。
 
 ---
 

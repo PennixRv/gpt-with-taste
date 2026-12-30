@@ -48,6 +48,22 @@ test('author package is complete, host-neutral and position-specific', async () 
   }
 });
 
+test('compiled guidance preserves bounded requests closed grants and explicit reporting', async () => {
+  const {texts, kikiPackages} = await loadRecipe(repo);
+  assert.match(texts.main, /current request still calls for and authorizes that continuation/);
+  assert.match(texts.main, /explicitly bounded request ends at its own agreed result/);
+  assert.match(texts.sub, /an explicit allowlist remains binding/);
+  assert.match(texts.sub, /does not itself authorize writing it/);
+  assert.match(texts.subSteer, /otherwise include them in the result/);
+  for (const text of [texts.independent,
+    kikiPackages.find(({pack}) => pack.file === 'sol.toml').texts.agentSteer]) {
+    assert.match(text, /Honor explicit user, project and host reporting contracts/);
+    assert.match(text, /Ponytail's mandatory final disclosure/);
+    assert.match(text, /actual unchecked scope and risk/);
+    assert.match(text, /Otherwise/);
+  }
+});
+
 test('native TOML owns identity and text sources; JSON keeps output filenames', async t => {
   const root = await fixture(t), before = await loadRecipe(root, ['codex']);
   const {parse, stringify} = await import('../vendor/recipe-switch/src/vendor/smol-toml/index.js');
